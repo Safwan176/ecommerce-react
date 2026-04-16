@@ -1,6 +1,6 @@
 import { useContext } from "react"
 import { useMutation } from "@tanstack/react-query"
-import { login } from "../service/loginService"
+import { login, getCurrentUser } from "../service/loginService"
 import { AuthContext } from "../../../context/AuthContext"
 import { useNavigate } from "react-router-dom"
 
@@ -9,12 +9,13 @@ const useLogin = () => {
     const navigate = useNavigate()
 
     const mutation = useMutation({
-        mutationFn: ({ username, password }: { username: string, password: string }) =>
+        mutationFn: async ({ username, password }: { username: string, password: string }) =>
             login(username, password),
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
             auth?.handleLogin(data.data.accessToken)
+            const user = await getCurrentUser()
+            auth?.handleUser(user.data)
             navigate("/product")
-            auth?.handleUser(data.data.user)
         }
     })
 

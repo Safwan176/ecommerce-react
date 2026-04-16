@@ -1,10 +1,12 @@
 import { createContext, ReactNode } from "react";
+import { UserModel } from "../models/userModel";
 
 interface AuthContextType {
   isLoggedIn: () => boolean;
   handleLogin: (token: string) => void;
   handleUser: (user: any) => void;
   handleLogout: () => void;
+  getUser: () => UserModel;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -22,12 +24,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem("user", JSON.stringify(user));
   }
 
+  const getUser = (): UserModel => {
+    return JSON.parse(localStorage.getItem("user") || '{}');
+  };
+
   const handleLogout = (): void => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
   }
 
-  const value: AuthContextType = { isLoggedIn, handleLogin, handleUser, handleLogout };
+  const value: AuthContextType = { isLoggedIn, handleLogin, handleUser, handleLogout, getUser };
 
   return (
     <AuthContext.Provider value={value}>

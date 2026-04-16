@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 const NavBar = () => {
     const [open, setOpen] = useState(false);
+    const auth = useContext(AuthContext);
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        auth?.handleLogout();
+        navigate("/login");
+    }
 
     return (
         <nav className="navbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 24px" }}>
@@ -25,7 +34,7 @@ const NavBar = () => {
                         userSelect: "none",
                     }}
                 >
-                    YS
+                    {auth?.getUser().username?.[0].toUpperCase() || "U"}
                 </div>
 
                 {open && (
@@ -41,8 +50,12 @@ const NavBar = () => {
                         zIndex: 100,
                         overflow: "hidden",
                     }}>
-                        <button style={menuItemStyle}>Profile</button>
-                        <button style={{ ...menuItemStyle, color: "#ef4444" }}>Logout</button>
+                        <button style={menuItemStyle} onClick={() => { navigate("/user"); setOpen(false); }} >
+                            Profile
+                        </button>
+                        <button style={{ ...menuItemStyle, color: "#ef4444" }} onClick={handleLogout}>
+                            Logout
+                        </button>
                     </div>
                 )}
             </div>
